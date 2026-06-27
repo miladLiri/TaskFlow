@@ -1,7 +1,0 @@
-<Solution>
-  <Folder Name="/samples/" />
-  <Folder Name="/src/">
-    <Project Path="src/TaskFlow.InMemory/TaskFlow.InMemory.csproj" />
-    <Project Path="src/TaskFlow/TaskFlow.csproj" />
-  </Folder>
-</Solution>

@@ -1,0 +1,7 @@
+﻿namespace TaskStream;
+
+public interface IBackgroundTaskQueue
+{
+    Task EnqueueAsync<TBackgroundTask>(TBackgroundTask backgroundTask, CancellationToken ct = default)
+        where TBackgroundTask : class;
+}
