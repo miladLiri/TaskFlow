@@ -10,6 +10,9 @@ public class InMemoryBackgroundProcessRegisterer : IServiceRegisterer
 {
     public void Register(IServiceCollection services, BackgroundTaskQueueContext backgroundTaskQueueContext)
     {
+
+        services.AddScoped<InMemoryBackgroundTaskDispatcher>();
+        
         List<BackgroundTaskContext> inMemoryTaskContextList = backgroundTaskQueueContext
             .GetTaskContextList()
             .Where(c => c.DispatcherType == typeof(InMemoryBackgroundTaskDispatcher))
@@ -19,9 +22,7 @@ public class InMemoryBackgroundProcessRegisterer : IServiceRegisterer
         foreach (var taskContext in inMemoryTaskContextList)
         {
             backPressureContext.AddController(taskContext);
-            services.AddScoped(
-                typeof(IBackgroundTaskProcessor<>).MakeGenericType(taskContext.BackgroundTaskType),
-                taskContext.ProcessorType);
+            services.AddScoped(taskContext.BackgroundTaskType);
         }
             
         services.AddSingleton(backPressureContext);
@@ -35,9 +36,11 @@ public class InMemoryBackgroundProcessRegisterer : IServiceRegisterer
             {
                 cfg.UseNewtonsoftJsonSerializer();
                 cfg.UseNewtonsoftJsonDeserializer();
+                
                 cfg.UseMessageRetry(r => r.None());
                 cfg.UseDelayedRedelivery(r => r.None());
                 cfg.UseScheduledRedelivery(r => r.None());
+                
                 cfg.ConfigureEndpoints(busRegistrationContext);
             });
         });

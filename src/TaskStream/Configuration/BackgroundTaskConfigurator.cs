@@ -8,9 +8,13 @@ public class BackgroundTaskConfigurator(
     ServiceRegistrationContext serviceRegistrationContext)
 {
     public BackgroundProcessorConfigurator AddBackgroundTask<TBackgroundTask>()
-        where TBackgroundTask : class
+        where TBackgroundTask : class, IBackgroundTask
     {
-        BackgroundTaskContext backgroundTaskContext = new() {BackgroundTaskType = typeof(TBackgroundTask)};
+        BackgroundTaskContext backgroundTaskContext = new()
+        {
+            BackgroundTaskType = typeof(TBackgroundTask),
+            
+        };
         backgroundTaskQueueContext.AddRequestContext(backgroundTaskContext);
         return new BackgroundProcessorConfigurator(backgroundTaskContext, serviceRegistrationContext);
     }

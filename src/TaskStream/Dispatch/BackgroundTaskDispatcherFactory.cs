@@ -1,4 +1,5 @@
-﻿using Microsoft.Extensions.Logging;
+﻿using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 
 namespace TaskStream.Dispatch;
 
@@ -10,7 +11,7 @@ public class BackgroundTaskDispatcherFactory(
     {
         try
         {
-            return (IBackgroundTaskDispatcher)serviceProvider.GetService(dispatcherType);
+            return (IBackgroundTaskDispatcher)serviceProvider.GetRequiredService(dispatcherType);
         }
         catch (Exception ex)
         {

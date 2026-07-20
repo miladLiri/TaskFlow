@@ -4,24 +4,24 @@ using TaskStream.InMemory.BackPressure;
 
 namespace TaskStream.InMemory;
 
-public class BackgroundTaskConsumer<TBackgroundTask> (
-    IBackgroundTaskProcessor<TBackgroundTask> processor,
+public class BackgroundTaskConsumer<TBackgroundTask, TInput> (
+    TBackgroundTask backgroundTask,
     BackgroundTaskQueueContext backgroundTaskQueueContext,
     InMemoryBackPressureContext backPressureContext)
-    : IConsumer<TBackgroundTask>
-    where TBackgroundTask : class
+    : IConsumer<BackgroundTaskEnvoy<TBackgroundTask, TInput>>
+    where TBackgroundTask : class, IBackgroundTask<TInput>
 {
-    public async Task Consume(ConsumeContext<TBackgroundTask> context)
+    public async Task Consume(ConsumeContext<BackgroundTaskEnvoy<TBackgroundTask, TInput>> context)
     {
         BackgroundTaskContext taskContext = backgroundTaskQueueContext.GetTaskContext<TBackgroundTask>();
         BackPressureController backPressureController = backPressureContext.GetController(taskContext.Id);
         try
         {
-            await processor.ProcessAsync(context.Message);
+            await backgroundTask.ExecuteAsync(context.Message.Input);
         }
         catch (Exception ex)
         {
-            await processor.FailOverAsync(ex, context.Message);
+            await backgroundTask.FailOverAsync(ex, context.Message.Input);
         }
         finally
         {

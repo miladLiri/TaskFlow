@@ -7,7 +7,7 @@ public class BackgroundTaskContext
     public Guid Id { get; } = Guid.NewGuid();
     
     public Type BackgroundTaskType { get; init; }
-    public Type ProcessorType { get; set; } 
+    public Type InputType { get; set; } 
     public Type DispatcherType { get; set; }
     
     public BackPressureConfig BackPressureConfig { get; } = new();

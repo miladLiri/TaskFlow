@@ -15,4 +15,12 @@ public class BackgroundTaskQueue(
         IBackgroundTaskDispatcher dispatcher = dispatcherFactory.GetDispatcher(taskContext.DispatcherType);
         await dispatcher.SendAsync(backgroundTask, taskContext, ct);
     }
+
+    public async Task EnqueueAsync<TBackgroundTask>(dynamic input, CancellationToken ct = default) 
+        where TBackgroundTask : class, IBackgroundTask
+    {
+        BackgroundTaskContext taskContext = backgroundTaskQueueContext.GetTaskContext<TBackgroundTask>();
+        IBackgroundTaskDispatcher dispatcher = dispatcherFactory.GetDispatcher(taskContext.DispatcherType);
+        await dispatcher.SendAsync<TBackgroundTask>(input, taskContext, ct);
+    }
 }

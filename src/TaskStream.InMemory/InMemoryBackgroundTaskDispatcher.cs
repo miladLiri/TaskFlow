@@ -11,7 +11,7 @@ public interface IMassTransitBackgroundBus : IBus;
 
 public class InMemoryBackgroundTaskDispatcher(
     InMemoryBackPressureContext backPressureContext,
-    Bind<IMassTransitBackgroundBus, ISendEndpointProvider> sendEndpointProvider,
+    Bind<IMassTransitBackgroundBus, IPublishEndpoint> publishEndpoint,
     ILogger<InMemoryBackgroundTaskDispatcher> logger) 
     : IBackgroundTaskDispatcher
 {
@@ -29,9 +29,33 @@ public class InMemoryBackgroundTaskDispatcher(
         
         try
         {
-            Uri endpoint = new($"exchange:{backgroundTaskContext.Id}");
-            ISendEndpoint sendEndpoint = await sendEndpointProvider.Value.GetSendEndpoint(endpoint);
-            await sendEndpoint.Send(backgroundTask, ct);
+            await publishEndpoint.Value.Publish(backgroundTask, ct);
+            backgroundTaskContext.OnBackgroundTaskQueued();
+        }
+        catch(Exception ex)
+        {
+            logger.LogError(ex, "Failed to Enqueue Background Task {Guid}", backgroundTaskContext.Id);
+            throw;
+        }
+    }
+
+    public async Task SendAsync<TBackgroundTask>(dynamic input, BackgroundTaskContext backgroundTaskContext,
+        CancellationToken ct = default) where TBackgroundTask : class, IBackgroundTask
+    {
+        BackPressureController backPressureController = backPressureContext.GetController(backgroundTaskContext.Id);
+
+        QueueAdmissionResult admissionResult = await backPressureController.TryGetAdmission();
+
+        if (admissionResult.IsDenied)
+            return;
+        
+        try
+        {
+            var envoy = typeof(BackgroundTaskEnvoy<,>)
+                .MakeGenericType(typeof(TBackgroundTask), input.GetType())
+                .CreateInstance();
+                
+            await publishEndpoint.Value.Publish(envoy, ct);
             backgroundTaskContext.OnBackgroundTaskQueued();
         }
         catch(Exception ex)

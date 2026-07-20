@@ -1,0 +1,4 @@
+GET {{WebApiSample_HostAddress}}/run
+Accept: application/json
+
+###

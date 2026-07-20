@@ -1,5 +1,7 @@
 <Solution>
-  <Folder Name="/samples/" />
+  <Folder Name="/samples/">
+    <Project Path="samples/TaskStream.WebApiSample/TaskStream.WebApiSample.csproj" />
+  </Folder>
   <Folder Name="/src/">
     <Project Path="src/TaskStream.InMemory/TaskStream.InMemory.csproj" />
     <Project Path="src/TaskStream/TaskStream.csproj" />
